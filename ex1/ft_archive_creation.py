@@ -15,18 +15,12 @@ def ft_archive_creation() -> None:
             content: str = file.read()
             print("---\n")
             print(content)
-            print("---")
+            print("\n---")
         finally:
             file.close()
             print(f"File '{sys.argv[1]}' closed.")
-    except FileNotFoundError as e:
+    except (FileNotFoundError, PermissionError, Exception) as e:
         print(f"Error opening file '{sys.argv[1]}': {e}")
-        return
-    except PermissionError as e:
-        print(f"Error opening file '{sys.argv[1]}': {e}")
-        return
-    except Exception as e:
-        print(f"Error opening file '{sys.argv[1]}: {e}")
         return
     print("Transform data:\n---\n")
     lines: list[str] = content.splitlines()
@@ -38,7 +32,7 @@ def ft_archive_creation() -> None:
             new_txt += line
         else:
             new_txt += line + "#" + "\n"
-    print(new_txt, "\n---")
+    print(new_txt, "\n---", sep="\n")
     try:
         usr_inpt: str = input("Enter new file name (or empty):")
         if usr_inpt == "" or usr_inpt == " ":
@@ -47,10 +41,18 @@ def ft_archive_creation() -> None:
         else:
             print(f"Saving data to '{usr_inpt}'")
             f_name: typing.IO[str] = open(usr_inpt, "w")
-            f_name.write(new_txt)
+            try:
+                f_name.write(new_txt)
+                print(f"Data saved in file '{usr_inpt}'.")
+            except (OSError, TypeError) as e:
+                print(f"Error writting file: {e}")
+            finally:
+                f_name.close()
             print(f"Data saved in file '{usr_inpt}'.")
+    except (PermissionError, FileNotFoundError, Exception) as e:
+        print(f"Error opening file: {e} - Not saving data")
     except EOFError:
-        print("\nUser raised EOFError : Not saving data")
+        print("\nUser raised EOF - Not saving data")
 
 
 if __name__ == "__main__":

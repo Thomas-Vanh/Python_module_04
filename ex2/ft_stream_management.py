@@ -15,7 +15,7 @@ def ft_stream_management() -> None:
             content: str = file.read()
             print("---\n")
             print(content)
-            print("---")
+            print("\n---")
         finally:
             file.close()
             print(f"File '{sys.argv[1]}' closed.")
@@ -38,30 +38,26 @@ def ft_stream_management() -> None:
             new_txt += line
         else:
             new_txt += line + "#" + "\n"
-    print(new_txt, "\n---")
+    print(new_txt, "\n---", sep="\n")
     sys.stdout.write("Enter new file name (or empty):")
     sys.stdout.flush()
     try:
         usr_inpt: str = sys.stdin.readline()
         usr_inpt_c: str = usr_inpt.strip()
-        if usr_inpt == "":
+        if usr_inpt_c == '':
             print("\nNot saving data.")
             return
         else:
             print(f"Saving data to '{usr_inpt_c}'")
             f_name: typing.IO[str] = open(usr_inpt_c, "w")
-            f_name.write(new_txt)
-            print(f"Data saved in file '{usr_inpt_c}'.")
-    except PermissionError as e:
-        sys.stderr.write(f"[STDERR] Error opening file {usr_inpt_c}: {e}\n")
-        print("Not saving data.")
-    except FileNotFoundError as e:
-        sys.stderr.write(f"[STDERR] Error opening file {usr_inpt_c}: {e}\n")
-        print("Not saving data.")
-    except TypeError as e:
-        sys.stderr.write(f"[STDERR] Error opening file {usr_inpt_c}: {e}\n")
-        print("Not saving data.")
-    except Exception as e:
+            try:
+                f_name.write(new_txt)
+                print(f"Data saved in file '{usr_inpt_c}'.")
+            except (OSError, TypeError) as e:
+                sys.stderr.write(f"Error writting file: {e}")
+            finally:
+                f_name.close()
+    except (PermissionError, FileNotFoundError, Exception) as e:
         sys.stderr.write(f"[STDERR] Error opening file {usr_inpt_c}: {e}\n")
         print("Not saving data.")
 

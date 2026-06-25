@@ -15,11 +15,11 @@ def ft_ancient_text() -> None:
             content: str = file.read()
             print("---\n")
             print(content)
-            print("---")
+            print("\n---")
         finally:
             file.close()
             print(f"File '{sys.argv[1]}' closed.")
-    except Exception as e:
+    except (PermissionError, FileNotFoundError, Exception) as e:
         print(f"Error opening file '{sys.argv[1]}': {e}")
         return
 
